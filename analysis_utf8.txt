@@ -1,0 +1,5 @@
+﻿Analyzing conceps...                                            
+
+  error - The argument type 'CardTheme' can't be assigned to the parameter type 'CardThemeData?'.  - lib\src\apps\design_theme.dart:57:18 - argument_type_not_assignable
+   info - 'activeColor' is deprecated and shouldn't be used. Use activeThumbColor instead. This feature was deprecated after v3.31.0-2.0.pre - lib\src\profile\view\profile_view.dart:274:15 - deprecated_member_use
+

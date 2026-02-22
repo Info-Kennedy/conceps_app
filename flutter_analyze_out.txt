@@ -1,0 +1,48 @@
+﻿Analyzing conceps...                                            
+
+   info - Statements in an if should be enclosed in a block - lib\src\auth\view\login_view.dart:55:11 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\src\auth\view\login_view.dart:82:9 - curly_braces_in_flow_control_structures
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\src\auth\view\login_view.dart:270:53 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\src\auth\view\login_view.dart:290:51 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\src\auth\view\login_view.dart:314:52 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\src\auth\view\login_view.dart:338:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\src\auth\view\login_view.dart:350:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\src\auth\view\login_view.dart:380:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\src\auth\view\login_view.dart:456:48 - deprecated_member_use
+   info - Statements in a for should be enclosed in a block - lib\src\auth\view\otp_view.dart:50:35 - curly_braces_in_flow_control_structures
+   info - Statements in a for should be enclosed in a block - lib\src\auth\view\otp_view.dart:51:34 - curly_braces_in_flow_control_structures
+   info - Statements in a for should be enclosed in a block - lib\src\auth\view\otp_view.dart:81:35 - curly_braces_in_flow_control_structures
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\src\auth\view\otp_view.dart:214:49 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\src\auth\view\otp_view.dart:294:44 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\src\auth\view\otp_view.dart:296:44 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\src\auth\view\otp_view.dart:303:46 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\src\auth\view\otp_view.dart:342:37 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\src\auth\view\otp_view.dart:396:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\src\auth\view\otp_view.dart:467:48 - deprecated_member_use
+   info - Statements in an if should be enclosed in a block - lib\src\auth\view\register_view.dart:56:11 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\src\auth\view\register_view.dart:81:9 - curly_braces_in_flow_control_structures
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\src\auth\view\register_view.dart:270:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\src\auth\view\register_view.dart:282:53 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\src\auth\view\register_view.dart:322:42 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\src\auth\view\register_view.dart:343:45 - deprecated_member_use
+   info - 'scale' is deprecated and shouldn't be used. Use scaleByVector3, scaleByVector4, or scaleByDouble instead - lib\src\common\widgets\game_card.dart:32:42 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\src\game\view\game_view.dart:79:43 - deprecated_member_use
+   info - Unnecessary use of multiple underscores - lib\src\game\view\game_view.dart:93:44 - unnecessary_underscores
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\src\game\view\game_view.dart:103:34 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\src\game\view\game_view.dart:277:47 - deprecated_member_use
+   info - Statements in an if should be enclosed in a block - lib\src\home\view\home_view.dart:63:7 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\src\home\view\home_view.dart:242:13 - curly_braces_in_flow_control_structures
+   info - Unnecessary use of multiple underscores - lib\src\home\view\home_view.dart:415:32 - unnecessary_underscores
+   info - Unnecessary use of multiple underscores - lib\src\home\view\home_view.dart:435:30 - unnecessary_underscores
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\src\notification\view\notifications_view.dart:218:22 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\src\notification\view\notifications_view.dart:242:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\src\onboarding\view\onboarding_view.dart:61:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\src\onboarding\view\onboarding_view.dart:141:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\src\onboarding\view\onboarding_view.dart:202:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\src\profile\view\profile_view.dart:153:49 - deprecated_member_use
+   info - 'activeColor' is deprecated and shouldn't be used. Use activeThumbColor instead. This feature was deprecated after v3.31.0-2.0.pre - lib\src\profile\view\profile_view.dart:314:13 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\src\profile\view\profile_view.dart:315:52 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\src\profile\view\profile_view.dart:334:54 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\src\splash\view\splash_view.dart:69:57 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\src\splash\view\splash_view.dart:164:47 - deprecated_member_use
+

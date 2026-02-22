@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "700691748952",
+    "project_id": "conceps-assignment",
+    "storage_bucket": "conceps-assignment.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:700691748952:android:b7644815cc144ba8add22d",
+        "android_client_info": {
+          "package_name": "com.example.conceps"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA1jsoR1XFf3eivjyvJiDZHz1XmxV0epSg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:700691748952:android:1cd4fb605ee8b254add22d",
+        "android_client_info": {
+          "package_name": "com.example.conceps_assignment"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA1jsoR1XFf3eivjyvJiDZHz1XmxV0epSg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
