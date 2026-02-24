@@ -20,6 +20,17 @@ class FirestoreService {
     }
   }
 
+  // Get user display name from profile (one-time read)
+  Future<String?> getUserName(String uid) async {
+    try {
+      final doc = await _db.collection('users').doc(uid).get();
+      return doc.data()?['name'] as String?;
+    } catch (e) {
+      _log.e('Error getting user name: $e');
+      return null;
+    }
+  }
+
   // Check if user exists
   Future<bool> checkUserExists(String uid) async {
     try {

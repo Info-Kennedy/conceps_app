@@ -1,50 +1,56 @@
 import 'package:flutter/material.dart';
 
 class ColorPalette {
-  // Backgrounds - Premium Pearl/Sky
-  static const Color background = Color(0xFFF0F2F5);
-  static const Color surface = Colors.white;
-  static const Color surfaceLight = Color(0xFFF8F9FA);
+  // Backgrounds - Figma dark theme
+  static const Color background = Color(0xFF1C1B20); // splash Screen Fill
+  static const Color surface = Color(0xFF313038); // Rectangle 39515 Fill
+  static const Color surfaceVariant = Color(0xFF413E3D); // BG Color Fill
+  static const Color surfaceDark = Color(0xFF333236); // Ellipse 6065 Fill
+  static const Color surfaceLight = Color(0xFF333236);
 
-  // Brand Colors - Electric & Vibrant
-  static const Color primary = Color(0xFF6366F1); // Electric Indigo
-  static const Color secondary = Color(0xFF06B6D4); // Neon Cyan
-  static const Color accent = Color(0xFFEC4899); // Pink Flare
+  // Brand - Gold accent (buttons, active dot)
+  static const Color primary = Color(0xFFDFC55C); // Vector Fill gold
+  static const Color accent = Color(0xFFDFC55C);
+  static const Color accentGold = Color(0xFFDFC55C);
+  static const Color secondary = Color(0xFF00ABE4); // Vector Fill blue
 
-  // Glows (Optimized)
+  // Glows
   static Color primaryGlow = primary.withValues(alpha: 0.15);
   static Color secondaryGlow = secondary.withValues(alpha: 0.15);
   static Color accentGlow = accent.withValues(alpha: 0.15);
 
-  // Typography - High Contrast
-  static const Color textPrimary = Color(0xFF0F172A); // Slate 900
-  static const Color textSecondary = Color(0xFF475569); // Slate 600
-  static const Color textTertiary = Color(0xFF94A3B8); // Slate 400
+  // Typography - on dark
+  static const Color textPrimary = Color(0xFFFFFFFF); // Battery Fill
+  static const Color textSecondary = Color(0xCCFFFFFF); // Description 0.8 opacity
+  static const Color textTertiary = Color(0x99FFFFFF); // Home Indicator 0.6
 
-  // Status
+  // Borders / outline
+  static const Color outline = Color(0xFF6D6B94); // Rectangle 39513 Stroke
+  static const Color borderSubtle = Color(0x1AFFFFFF); // BG Color Stroke 0.1
+
+  // Status - from Figma
   static const Color success = Color(0xFF10B981);
-  static const Color error = Color(0xFFEF4444);
+  static const Color error = Color(0xFFE71E25); // Vector Fill red
   static const Color warning = Color(0xFFF59E0B);
 
   static const LinearGradient accentGradient = LinearGradient(
-    colors: [primary, secondary],
+    colors: [primary, Color(0xFFE8D88A)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
   static const LinearGradient primaryGradient = LinearGradient(
-    colors: [primary, Color(0xFF818CF8)],
+    colors: [primary, Color(0xFFE8D88A)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
   static const LinearGradient bgGradient = LinearGradient(
-    colors: [Color(0xFFF8FAFC), Color(0xFFF1F5F9)],
+    colors: [background, surfaceVariant],
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
   );
 
-  // Optimized Ambient Glow Widget
   static Widget buildLuxGlow(
     Alignment alignment,
     Color color, {
@@ -65,7 +71,6 @@ class ColorPalette {
     );
   }
 
-  // Utility
   static Color white(double alpha) => Colors.white.withValues(alpha: alpha);
   static Color black(double alpha) => Colors.black.withValues(alpha: alpha);
 }

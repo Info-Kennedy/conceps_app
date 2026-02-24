@@ -4,12 +4,14 @@ import 'package:conceps/src/common/widgets/file_not_found.dart';
 import 'package:conceps/src/splash/view/splash_view.dart';
 import 'package:conceps/src/onboarding/view/onboarding_view.dart';
 import 'package:conceps/src/auth/view/login_view.dart';
-import 'package:conceps/src/auth/view/register_view.dart';
 import 'package:conceps/src/auth/view/otp_view.dart';
+import 'package:conceps/src/auth/view/name_entry_view.dart';
+import 'package:conceps/src/auth/view/congratulations_view.dart';
 import 'package:conceps/src/home/view/home_view.dart';
 import 'package:conceps/src/game/view/game_view.dart';
 import 'package:conceps/src/profile/view/profile_view.dart';
 import 'package:conceps/src/notification/view/notifications_view.dart';
+import 'package:conceps/src/category/view/category_detail_view.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -38,6 +40,8 @@ class Routes {
         RouteNames.register,
         RouteNames.otp,
         RouteNames.onboarding,
+        RouteNames.authName,
+        RouteNames.authCongratulations,
       ];
 
       final isOnAuthScreen = authScreens.any((r) => location.startsWith(r));
@@ -71,7 +75,7 @@ class Routes {
     GoRoute(
       name: RouteNames.register,
       path: '/register',
-      builder: (context, state) => const RegisterView(),
+      builder: (context, state) => const LoginView(),
     ),
     GoRoute(
       name: RouteNames.otp,
@@ -84,6 +88,16 @@ class Routes {
           verificationId: extra?['verificationId'] ?? '',
         );
       },
+    ),
+    GoRoute(
+      name: RouteNames.authName,
+      path: '/auth/name',
+      builder: (context, state) => const NameEntryView(),
+    ),
+    GoRoute(
+      name: RouteNames.authCongratulations,
+      path: '/auth/congratulations',
+      builder: (context, state) => const CongratulationsView(),
     ),
     GoRoute(
       name: RouteNames.dashboard,
@@ -99,6 +113,14 @@ class Routes {
       name: RouteNames.notifications,
       path: '/notifications',
       builder: (context, state) => const NotificationsView(),
+    ),
+    GoRoute(
+      name: RouteNames.categoryDetail,
+      path: '/category/:categoryId',
+      builder: (context, state) {
+        final categoryId = state.pathParameters['categoryId'] ?? 'cricket';
+        return CategoryDetailView(categoryId: categoryId);
+      },
     ),
     GoRoute(
       name: RouteNames.gameDetails,

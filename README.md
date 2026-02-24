@@ -122,7 +122,6 @@ lib/
 | **go_router** | Declarative navigation with deep-linking |
 | **flutter_bloc** | BLoC state management |
 | **animate_do** | Physics-based animations, staggered entries |
-| **intl_phone_field** | International phone number input with flag picker |
 | **geolocator** | GPS-based country detection |
 | **geocoding** | Reverse geocoding for country code auto-select |
 | **google_fonts** | Premium typography |
@@ -137,8 +136,7 @@ lib/
 ### A. Initial Screens
 - ✅ **Splash Screen** — 4-stage animated sequence (LOADING ASSETS → CONNECTING HUB → PREPARING INTEL → MISSION READY) with animated progress bar
 - ✅ **Onboarding** — 4-page swipeable PageView with animated indicators, SKIP & NEXT LEVEL buttons
-- ✅ **Login Screen** — Phone number input with auto country code detection via GPS
-- ✅ **Register Screen** — Name + Phone registration with same auto country detection
+- ✅ **Unified Auth** — Single flow: Login number (+91) → OTP → Enter name → Congratulations
 - ✅ **OTP Verification** — 6-digit input with auto-advance, auto-submit, haptic feedback per digit
 
 ### B. Main Application

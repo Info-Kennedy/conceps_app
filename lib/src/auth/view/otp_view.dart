@@ -1,12 +1,15 @@
-﻿import 'package:conceps/src/apps/color_palette.dart';
+import 'package:conceps/src/apps/color_palette.dart';
 import 'package:conceps/src/apps/route_name.dart';
 import 'package:conceps/src/auth/bloc/auth_bloc.dart';
 import 'package:conceps/src/auth/bloc/auth_event.dart';
 import 'package:conceps/src/auth/bloc/auth_state.dart';
 import 'package:conceps/src/auth/repo/auth_repo.dart';
+import 'package:conceps/src/common/services/firestore_service.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:animate_do/animate_do.dart';
 
@@ -34,14 +37,20 @@ class _OtpViewState extends State<OtpView> {
   );
   final List<FocusNode> _focusNodes = List.generate(6, (_) => FocusNode());
   final List<bool> _filled = List.generate(6, (_) => false);
+  bool _ageCertified = true;
+
+  static const String _iconOtp = 'assets/images/auth/icon_otp.svg';
+  static const Color _inputBorder = Color(0xFFA0A0B0);
 
   @override
   void initState() {
     super.initState();
     _authBloc = AuthBloc(repository: AuthRepo());
-    for (var node in _focusNodes) {
+    for (final node in _focusNodes) {
       node.addListener(() {
-        if (mounted) setState(() {});
+        if (mounted) {
+          setState(() {});
+        }
       });
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -52,15 +61,18 @@ class _OtpViewState extends State<OtpView> {
   @override
   void dispose() {
     _authBloc.close();
-    for (final c in _controllers) c.dispose();
-    for (final n in _focusNodes) n.dispose();
+    for (final c in _controllers) {
+      c.dispose();
+    }
+    for (final n in _focusNodes) {
+      n.dispose();
+    }
     super.dispose();
   }
 
   void _onOtpChanged(String value, int index) {
     if (value.isNotEmpty) {
       if (value.length > 1) {
-        // Handle case where multiple characters might be entered (e.g. paste)
         _controllers[index].text = value.substring(0, 1);
       }
       setState(() => _filled[index] = true);
@@ -73,7 +85,6 @@ class _OtpViewState extends State<OtpView> {
         _tryVerify();
       }
     } else {
-      // value is empty (backspace)
       setState(() => _filled[index] = false);
       if (index > 0) {
         _focusNodes[index - 1].requestFocus();
@@ -93,11 +104,24 @@ class _OtpViewState extends State<OtpView> {
   }
 
   void _clearBoxes() {
-    for (final c in _controllers) c.clear();
+    for (final c in _controllers) {
+      c.clear();
+    }
     for (int i = 0; i < 6; i++) {
       setState(() => _filled[i] = false);
     }
     _focusNodes[0].requestFocus();
+  }
+
+  Future<void> _onAuthSuccess(User user) async {
+    final name = await FirestoreService().getUserName(user.uid);
+    final hasName = name != null && name.isNotEmpty && name != 'Gamer';
+    if (!mounted) return;
+    if (hasName) {
+      context.goNamed(RouteNames.dashboard);
+    } else {
+      context.pushNamed(RouteNames.authName);
+    }
   }
 
   @override
@@ -144,8 +168,8 @@ class _OtpViewState extends State<OtpView> {
                       color: Colors.white,
                       size: 18,
                     ),
-                    const SizedBox(width: 10),
-                    const Text(
+                    SizedBox(width: 10),
+                    Text(
                       'Code resent successfully',
                       style: TextStyle(fontWeight: FontWeight.w700),
                     ),
@@ -160,24 +184,12 @@ class _OtpViewState extends State<OtpView> {
               ),
             );
           } else if (state is AuthSuccess) {
-            context.goNamed(RouteNames.dashboard);
+            _onAuthSuccess(state.user);
           }
         },
         child: Scaffold(
           backgroundColor: ColorPalette.background,
-          body: Stack(
-            children: [
-              ColorPalette.buildLuxGlow(
-                Alignment.bottomLeft,
-                ColorPalette.primaryGlow,
-                size: 500,
-              ),
-              ColorPalette.buildLuxGlow(
-                Alignment.topRight,
-                ColorPalette.accentGlow,
-                size: 300,
-              ),
-              SafeArea(
+          body: SafeArea(
                 child: LayoutBuilder(
                   builder: (context, constraints) {
                     return SingleChildScrollView(
@@ -188,28 +200,80 @@ class _OtpViewState extends State<OtpView> {
                         ),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            FadeInDown(child: _buildHeader()),
-                            const SizedBox(height: 56),
+                            FadeInDown(
+                              child: Center(
+                                child: SvgPicture.asset(
+                                  _iconOtp,
+                                  width: 110,
+                                  height: 110,
+                                  colorFilter: const ColorFilter.mode(
+                                    ColorPalette.primary,
+                                    BlendMode.srcIn,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 28),
+                            FadeInUp(
+                              delay: const Duration(milliseconds: 100),
+                              child: Text(
+                                'Enter your OTP',
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headlineMedium
+                                    ?.copyWith(
+                                      fontWeight: FontWeight.w900,
+                                      color: ColorPalette.textPrimary,
+                                    ),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
                             FadeInUp(
                               delay: const Duration(milliseconds: 150),
-                              child: _buildOtpGrid(),
+                              child: const Text(
+                                "Lorem Ipsum has been the industry's standard dummy text ever since the 1500s",
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: ColorPalette.textSecondary,
+                                  fontSize: 14,
+                                  height: 1.5,
+                                ),
+                              ),
                             ),
-                            const SizedBox(height: 24),
+                            const SizedBox(height: 28),
                             FadeInUp(
                               delay: const Duration(milliseconds: 200),
-                              child: _buildPhoneDisplay(),
+                              child: _buildOtpSection(),
                             ),
-                            const SizedBox(height: 48),
+                            const SizedBox(height: 12),
                             FadeInUp(
-                              delay: const Duration(milliseconds: 300),
-                              child: _buildVerifyButton(),
+                              delay: const Duration(milliseconds: 220),
+                              child: const Text(
+                                'Enter the 6 digit OTP you received in your phone',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: ColorPalette.textTertiary,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            FadeInUp(
+                              delay: const Duration(milliseconds: 250),
+                              child: _buildAgeCheckbox(),
                             ),
                             const SizedBox(height: 32),
+                            FadeInUp(
+                              delay: const Duration(milliseconds: 300),
+                              child: _buildSubmitButton(),
+                            ),
+                            const SizedBox(height: 24),
                             FadeIn(
-                              delay: const Duration(milliseconds: 450),
-                              child: _buildFooter(),
+                              delay: const Duration(milliseconds: 350),
+                              child: _buildResendFooter(),
                             ),
                           ],
                         ),
@@ -217,99 +281,66 @@ class _OtpViewState extends State<OtpView> {
                     );
                   },
                 ),
-              ),
-            ],
           ),
         ),
       ),
     );
   }
 
-  Widget _buildHeader() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        IconButton(
-          onPressed: () => context.pop(),
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-          style: IconButton.styleFrom(
-            backgroundColor: Colors.white,
-            padding: const EdgeInsets.all(12),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-            elevation: 4,
-          ),
-        ),
-        const SizedBox(height: 32),
-        Row(
+  Widget _buildAgeCheckbox() {
+    return InkWell(
+      onTap: () => setState(() => _ageCertified = !_ageCertified),
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                gradient: ColorPalette.accentGradient,
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: ColorPalette.primary.withValues(alpha: 0.3),
-                    blurRadius: 20,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
-              ),
-              child: const Icon(
-                Icons.verified_user_rounded,
-                color: Colors.white,
-                size: 28,
+            SizedBox(
+              width: 24,
+              height: 24,
+              child: Checkbox(
+                value: _ageCertified,
+                onChanged: (v) => setState(() => _ageCertified = v ?? false),
+                activeColor: ColorPalette.primary,
+                fillColor: WidgetStateProperty.resolveWith((states) {
+                  if (states.contains(WidgetState.selected)) {
+                    return ColorPalette.primary;
+                  }
+                  return Colors.transparent;
+                }),
+                side: BorderSide(
+                  color: _ageCertified
+                      ? ColorPalette.primary
+                      : ColorPalette.textTertiary,
+                ),
               ),
             ),
-            const SizedBox(width: 16),
-            const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'VERIFY',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w900,
-                    color: ColorPalette.primary,
-                    fontSize: 11,
-                    letterSpacing: 3,
-                  ),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Text(
+                'I certify that I am 18 years old',
+                style: TextStyle(
+                  color: ColorPalette.textSecondary,
+                  fontSize: 14,
                 ),
-                const Text(
-                  'Access Code',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w900,
-                    color: ColorPalette.textPrimary,
-                    fontSize: 28,
-                    letterSpacing: -1,
-                  ),
-                ),
-              ],
+              ),
             ),
           ],
         ),
-        const SizedBox(height: 14),
-        const Text(
-          'We\'ve sent a 6-digit code to verify your identity. It expires in 5 minutes.',
-          style: TextStyle(
-            color: ColorPalette.textSecondary,
-            fontSize: 15,
-            height: 1.6,
-          ),
-        ),
-      ],
+      ),
     );
   }
 
-  Widget _buildOtpGrid() {
+  Widget _buildOtpSection() {
     return BlocBuilder<AuthBloc, AuthState>(
       builder: (context, state) {
         final isLoading = state is AuthLoading;
         return Row(
-          mainAxisAlignment:
-              MainAxisAlignment.spaceEvenly, // Changed for fixed spacing
-          children: List.generate(6, (index) => _buildOtpBox(index, isLoading)),
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: List.generate(
+            6,
+            (index) => _buildOtpBox(index, isLoading),
+          ),
         );
       },
     );
@@ -322,16 +353,16 @@ class _OtpViewState extends State<OtpView> {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 150),
       width: 48,
-      height: 60,
+      height: 56,
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: isFocused
               ? ColorPalette.primary
               : isFilled
-              ? ColorPalette.primary.withValues(alpha: 0.4)
-              : ColorPalette.black(0.08),
+                  ? ColorPalette.primary.withValues(alpha: 0.5)
+                  : _inputBorder,
           width: isFocused ? 2.5 : 1.5,
         ),
       ),
@@ -346,24 +377,24 @@ class _OtpViewState extends State<OtpView> {
           cursorHeight: 0,
           cursorWidth: 0,
           enableInteractiveSelection: false,
-          inputFormatters: [
-            FilteringTextInputFormatter.digitsOnly,
-            LengthLimitingTextInputFormatter(1),
-          ],
           style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.w900,
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
             color: isFocused || isFilled
                 ? ColorPalette.primary
                 : ColorPalette.textPrimary,
           ),
+          inputFormatters: [
+            FilteringTextInputFormatter.digitsOnly,
+            LengthLimitingTextInputFormatter(1),
+          ],
           decoration: const InputDecoration(
             counterText: '',
+            filled: true,
+            fillColor: Colors.transparent,
             border: InputBorder.none,
             enabledBorder: InputBorder.none,
             focusedBorder: InputBorder.none,
-            errorBorder: InputBorder.none,
-            disabledBorder: InputBorder.none,
             contentPadding: EdgeInsets.zero,
             isDense: true,
           ),
@@ -373,68 +404,34 @@ class _OtpViewState extends State<OtpView> {
     );
   }
 
-  Widget _buildPhoneDisplay() {
-    String phone = widget.phoneNumber;
-    String maskedPhone = phone;
-
-    try {
-      if (phone.length >= 10) {
-        // Handle cases with country codes (e.g. +919876543210)
-        final last4 = phone.substring(phone.length - 4);
-        final firstPart = phone.substring(0, phone.length - 10); // e.g. +91
-        final middleStart = phone.substring(
-          phone.length - 10,
-          phone.length - 8,
-        ); // first 2 of 10-digit number
-        maskedPhone = '$firstPart $middleStart******$last4';
-      }
-    } catch (_) {
-      // Fallback
-      maskedPhone = phone;
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: ColorPalette.primary.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(
-            Icons.phone_android_rounded,
-            size: 16,
-            color: ColorPalette.primary,
-          ),
-          const SizedBox(width: 8),
-          Text(
-            maskedPhone,
-            style: const TextStyle(
-              fontWeight: FontWeight.w800,
-              fontSize: 14,
-              color: ColorPalette.primary,
-              letterSpacing: 1,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildVerifyButton() {
+  Widget _buildSubmitButton() {
     return BlocBuilder<AuthBloc, AuthState>(
       builder: (context, state) {
         final isLoading = state is AuthLoading;
         return GestureDetector(
-          onTap: isLoading ? null : _tryVerify,
+          onTap: isLoading
+              ? null
+              : () {
+                  if (!_ageCertified) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Please certify that you are 18 years old',
+                        ),
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                    return;
+                  }
+                  _tryVerify();
+                },
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             width: double.infinity,
-            height: 64,
+            height: 56,
             decoration: BoxDecoration(
               gradient: ColorPalette.accentGradient,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
                   color: ColorPalette.primary.withValues(alpha: 0.3),
@@ -453,25 +450,13 @@ class _OtpViewState extends State<OtpView> {
                         strokeWidth: 2.5,
                       ),
                     )
-                  : const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.lock_open_rounded,
-                          color: Colors.white,
-                          size: 18,
-                        ),
-                        SizedBox(width: 10),
-                        Text(
-                          'VERIFY ACCESS',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 2,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ],
+                  : const Text(
+                      'Submit',
+                      style: TextStyle(
+                        color: Colors.black87,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 16,
+                      ),
                     ),
             ),
           ),
@@ -480,7 +465,7 @@ class _OtpViewState extends State<OtpView> {
     );
   }
 
-  Widget _buildFooter() {
+  Widget _buildResendFooter() {
     return Center(
       child: Column(
         children: [
@@ -502,16 +487,6 @@ class _OtpViewState extends State<OtpView> {
                 fontSize: 12,
                 letterSpacing: 2,
               ),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Text(
-            'BY CONCEPS MEDIA WORKS',
-            style: TextStyle(
-              color: ColorPalette.textTertiary.withValues(alpha: 0.4),
-              fontSize: 10,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 2,
             ),
           ),
         ],

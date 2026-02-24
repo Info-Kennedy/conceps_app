@@ -3,19 +3,19 @@ import 'package:google_fonts/google_fonts.dart';
 import 'color_palette.dart';
 
 class DesignTheme {
-  static ThemeData get lightTheme {
+  static ThemeData get darkTheme {
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.light,
+      brightness: Brightness.dark,
       scaffoldBackgroundColor: ColorPalette.background,
       primaryColor: ColorPalette.primary,
-      colorScheme: const ColorScheme.light(
+      colorScheme: const ColorScheme.dark(
         primary: ColorPalette.primary,
         secondary: ColorPalette.secondary,
         surface: ColorPalette.surface,
-        secondaryContainer: ColorPalette.surfaceLight,
+        secondaryContainer: ColorPalette.surfaceVariant,
         error: ColorPalette.error,
-        onPrimary: Colors.white,
+        onPrimary: Colors.black,
         onSecondary: Colors.white,
         onSurface: ColorPalette.textPrimary,
         onError: Colors.white,
@@ -77,8 +77,8 @@ class DesignTheme {
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(28),
-          side: BorderSide(
-            color: Colors.black.withValues(alpha: 0.03),
+          side: const BorderSide(
+            color: ColorPalette.borderSubtle,
             width: 1,
           ),
         ),
@@ -86,7 +86,7 @@ class DesignTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: ColorPalette.primary,
-          foregroundColor: Colors.white,
+          foregroundColor: Colors.black,
           minimumSize: const Size(double.infinity, 60),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
@@ -109,11 +109,11 @@ class DesignTheme {
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(20),
-          borderSide: BorderSide(color: Colors.black.withValues(alpha: 0.05)),
+          borderSide: const BorderSide(color: ColorPalette.borderSubtle),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(20),
-          borderSide: BorderSide(color: Colors.black.withValues(alpha: 0.05)),
+          borderSide: const BorderSide(color: ColorPalette.borderSubtle),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(20),
@@ -127,4 +127,7 @@ class DesignTheme {
       ),
     );
   }
+
+  /// Alias for app entry: use dark theme globally.
+  static ThemeData get lightTheme => darkTheme;
 }

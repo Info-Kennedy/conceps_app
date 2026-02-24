@@ -1,3 +1,4 @@
+import 'package:conceps/src/apps/color_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
@@ -22,7 +23,7 @@ class LoadingSkeleton extends StatelessWidget {
         width: width,
         height: height,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: ColorPalette.surface,
           borderRadius: BorderRadius.circular(borderRadius),
         ),
       ),
@@ -37,7 +38,7 @@ class GameCardSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: ColorPalette.surface,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(

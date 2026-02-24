@@ -5,12 +5,11 @@ import 'package:conceps/src/auth/bloc/auth_event.dart';
 import 'package:conceps/src/auth/bloc/auth_state.dart';
 import 'package:conceps/src/auth/repo/auth_repo.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:animate_do/animate_do.dart';
-import 'package:geolocator/geolocator.dart';
-import 'package:geocoding/geocoding.dart';
 
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
@@ -24,68 +23,42 @@ class _LoginViewState extends State<LoginView> {
   final _formKey = GlobalKey<FormState>();
   final _phoneController = TextEditingController();
   String _completePhoneNumber = '';
-  String _countryCode = 'IN';
-  bool _detectingLocation = true;
+  bool _ageCertified = false;
+  String? _phoneError;
+
+  static const String _iconPhone = 'assets/images/auth/icon_phone.svg';
 
   @override
   void initState() {
     super.initState();
     _authBloc = AuthBloc(repository: AuthRepo());
-    _detectCountryCode();
+    _phoneController.addListener(_updateCompletePhoneNumber);
+  }
+
+  void _updateCompletePhoneNumber() {
+    final digits = _phoneController.text.replaceAll(RegExp(r'\D'), '');
+    setState(() {
+      _completePhoneNumber = digits.length == 10 ? '+91$digits' : '';
+      _phoneError = null;
+    });
+  }
+
+  String? _validatePhone(String? value) {
+    final digits = value?.replaceAll(RegExp(r'\D'), '') ?? '';
+    if (digits.isEmpty) return 'Enter your mobile number';
+    if (digits.length != 10) return 'Mobile number must be 10 digits';
+    if (!['6', '7', '8', '9'].contains(digits[0])) {
+      return 'Enter a valid Indian mobile number';
+    }
+    return null;
   }
 
   @override
   void dispose() {
+    _phoneController.removeListener(_updateCompletePhoneNumber);
     _authBloc.close();
     _phoneController.dispose();
     super.dispose();
-  }
-
-  Future<void> _detectCountryCode() async {
-    try {
-      LocationPermission permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-      }
-
-      if (permission == LocationPermission.deniedForever ||
-          permission == LocationPermission.denied) {
-        final locale = WidgetsBinding.instance.platformDispatcher.locale;
-        if (mounted) {
-          setState(() {
-            _countryCode = locale.countryCode ?? 'IN';
-            _detectingLocation = false;
-          });
-        }
-        return;
-      }
-
-      final position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.low,
-          timeLimit: Duration(seconds: 5),
-        ),
-      );
-      final placemarks = await placemarkFromCoordinates(
-        position.latitude,
-        position.longitude,
-      );
-
-      if (placemarks.isNotEmpty && mounted) {
-        setState(() {
-          _countryCode = placemarks.first.isoCountryCode ?? 'IN';
-          _detectingLocation = false;
-        });
-      }
-    } catch (_) {
-      final locale = WidgetsBinding.instance.platformDispatcher.locale;
-      if (mounted) {
-        setState(() {
-          _countryCode = locale.countryCode ?? 'IN';
-          _detectingLocation = false;
-        });
-      }
-    }
   }
 
   @override
@@ -141,235 +114,258 @@ class _LoginViewState extends State<LoginView> {
         },
         child: Scaffold(
           backgroundColor: ColorPalette.background,
-          body: Stack(
-            children: [
-              ColorPalette.buildLuxGlow(
-                Alignment.topRight,
-                ColorPalette.primaryGlow,
-                size: 500,
-              ),
-              SafeArea(
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    return SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(horizontal: 24),
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: constraints.maxHeight,
-                        ),
-                        child: Form(
-                          key: _formKey,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              FadeInDown(child: _buildHeader()),
-                              const SizedBox(height: 48),
+          body: SafeArea(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: MediaQuery.of(context).size.height -
+                          MediaQuery.of(context).padding.top -
+                          MediaQuery.of(context).padding.bottom,
+                    ),
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const SizedBox(height: 24),
+                              FadeInDown(
+                                child: Center(
+                                  child: SvgPicture.asset(
+                                    _iconPhone,
+                                    width: 110,
+                                    height: 110,
+                                    colorFilter: const ColorFilter.mode(
+                                      ColorPalette.primary,
+                                      BlendMode.srcIn,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 28),
+                              FadeInUp(
+                                delay: const Duration(milliseconds: 100),
+                                child: Text(
+                                  'Just Verify & Play',
+                                  textAlign: TextAlign.center,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headlineMedium
+                                      ?.copyWith(
+                                        fontWeight: FontWeight.w900,
+                                        color: ColorPalette.textPrimary,
+                                      ),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              FadeInUp(
+                                delay: const Duration(milliseconds: 150),
+                                child: const Text(
+                                  "Lorem Ipsum has been the industry's standard dummy text ever since the 1500s",
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: ColorPalette.textSecondary,
+                                    fontSize: 14,
+                                    height: 1.5,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 32),
                               FadeInUp(
                                 delay: const Duration(milliseconds: 200),
                                 child: _buildInputSection(),
                               ),
-                              const SizedBox(height: 40),
+                              const SizedBox(height: 12),
+                              FadeInUp(
+                                delay: const Duration(milliseconds: 220),
+                                child: const Text(
+                                  'You will receive an OTP for Verification',
+                                  style: TextStyle(
+                                    color: ColorPalette.textTertiary,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 20),
+                              FadeInUp(
+                                delay: const Duration(milliseconds: 250),
+                                child: _buildAgeCheckbox(),
+                              ),
+                              const SizedBox(height: 32),
                               FadeInUp(
                                 delay: const Duration(milliseconds: 300),
                                 child: _buildActionButton(),
                               ),
                               const SizedBox(height: 32),
-                              FadeIn(
-                                delay: const Duration(milliseconds: 500),
-                                child: _buildFooter(),
-                              ),
                             ],
                           ),
                         ),
                       ),
-                    );
-                  },
-                ),
-              ),
-            ],
+                    ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildHeader() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: ColorPalette.black(0.05),
-                blurRadius: 20,
-                offset: const Offset(0, 10),
-              ),
-            ],
-          ),
-          child: const Icon(
-            Icons.bolt_rounded,
-            size: 40,
-            color: ColorPalette.primary,
-          ),
-        ),
-        const SizedBox(height: 32),
-        Text(
-          'Welcome to Hub',
-          style: Theme.of(context).textTheme.displaySmall?.copyWith(
-            fontWeight: FontWeight.w900,
-            color: ColorPalette.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 12),
-        const Text(
-          'Enter your phone to access the premium gaming universe.',
-          style: TextStyle(
-            color: ColorPalette.textSecondary,
-            fontSize: 16,
-            height: 1.5,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildInputSection() {
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: ColorPalette.black(0.04),
-            blurRadius: 40,
-            offset: const Offset(0, 20),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Text(
-                'PHONE NUMBER',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 2,
-                  color: ColorPalette.textTertiary,
-                ),
-              ),
-              const Spacer(),
-              if (_detectingLocation)
-                Row(
-                  children: [
-                    SizedBox(
-                      width: 10,
-                      height: 10,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 1.5,
-                        color: ColorPalette.primary.withValues(alpha: 0.6),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    const Text(
-                      'detecting region…',
-                      style: TextStyle(
-                        fontSize: 9,
-                        color: ColorPalette.textTertiary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                )
-              else
-                Row(
-                  children: [
-                    Icon(
-                      Icons.location_on_rounded,
-                      size: 11,
-                      color: ColorPalette.primary.withValues(alpha: 0.7),
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      _countryCode,
-                      style: const TextStyle(
-                        fontSize: 9,
-                        color: ColorPalette.primary,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 1,
-                      ),
-                    ),
-                  ],
-                ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          if (!_detectingLocation)
-            IntlPhoneField(
-              controller: _phoneController,
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
-              dropdownTextStyle: const TextStyle(fontWeight: FontWeight.w700),
-              decoration: InputDecoration(
-                filled: true,
-                fillColor: ColorPalette.background.withValues(alpha: 0.5),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide.none,
-                ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 16,
-                ),
-              ),
-              initialCountryCode: _countryCode,
-              onChanged: (phone) => _completePhoneNumber = phone.completeNumber,
-            )
-          else
-            _buildPhoneFieldSkeleton(),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPhoneFieldSkeleton() {
-    return Container(
-      height: 58,
-      decoration: BoxDecoration(
-        color: ColorPalette.background.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Center(
+  Widget _buildAgeCheckbox() {
+    return InkWell(
+      onTap: () => setState(() => _ageCertified = !_ageCertified),
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
-          mainAxisSize: MainAxisSize.min,
           children: [
             SizedBox(
-              width: 16,
-              height: 16,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: ColorPalette.primary.withValues(alpha: 0.4),
+              width: 24,
+              height: 24,
+              child: Checkbox(
+                value: _ageCertified,
+                onChanged: (v) => setState(() => _ageCertified = v ?? false),
+                activeColor: ColorPalette.primary,
+                fillColor: WidgetStateProperty.resolveWith((states) {
+                  if (states.contains(WidgetState.selected)) {
+                    return ColorPalette.primary;
+                  }
+                  return Colors.transparent;
+                }),
+                side: BorderSide(
+                  color: _ageCertified
+                      ? ColorPalette.primary
+                      : ColorPalette.textTertiary,
+                ),
               ),
             ),
-            const SizedBox(width: 10),
-            const Text(
-              'Loading your region…',
-              style: TextStyle(
-                fontSize: 13,
-                color: ColorPalette.textTertiary,
-                fontWeight: FontWeight.w600,
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Text(
+                'I certify that I am 18 years old',
+                style: TextStyle(
+                  color: ColorPalette.textSecondary,
+                  fontSize: 14,
+                ),
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildInputSection() {
+    const inputBorder = Color(0xFFA0A0B0);
+    const labelPanelBg = Color(0xFF202024);
+    const hintGray = Color(0xFFBBBBBB);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+          height: 54,
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+          decoration: BoxDecoration(
+            color: Colors.transparent,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: inputBorder, width: 1.5),
+          ),
+          child: Theme(
+            data: Theme.of(context).copyWith(
+              textSelectionTheme: TextSelectionThemeData(
+                cursorColor: ColorPalette.primary,
+                selectionColor: ColorPalette.primary.withValues(alpha: 0.3),
+              ),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                SizedBox(
+                  width: 44,
+                  child: Center(
+                    child: const Text(
+                      '+91 ',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 16,
+                        color: ColorPalette.textPrimary,
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: TextFormField(
+                    controller: _phoneController,
+                    keyboardType: TextInputType.number,
+                    textAlign: TextAlign.start,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 16,
+                      color: ColorPalette.textPrimary,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: '9874563210',
+                      hintStyle: const TextStyle(
+                        color: hintGray,
+                        fontWeight: FontWeight.w400,
+                      ),
+                      filled: true,
+                      fillColor: Colors.transparent,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      contentPadding: const EdgeInsets.only(
+                        left: 8,
+                        right: 8,
+                        top: 12,
+                        bottom: 12,
+                      ),
+                      isDense: true,
+                    ),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(10),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Positioned(
+          left: 24,
+          top: -10,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            decoration: BoxDecoration(
+              color: labelPanelBg,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: const Text(
+              'Mobile Number',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: ColorPalette.textPrimary,
+              ),
+            ),
+          ),
+        ),
+      ],
+        ),
+        if (_phoneError != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            _phoneError!,
+            style: const TextStyle(
+              color: ColorPalette.error,
+              fontSize: 12,
+            ),
+          ),
+        ],
+      ],
     );
   }
 
@@ -379,10 +375,10 @@ class _LoginViewState extends State<LoginView> {
         final isLoading = state is AuthLoading;
         return Container(
           width: double.infinity,
-          height: 64,
+          height: 56,
           decoration: BoxDecoration(
             gradient: ColorPalette.accentGradient,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
                 color: ColorPalette.primary.withValues(alpha: 0.3),
@@ -395,8 +391,25 @@ class _LoginViewState extends State<LoginView> {
             onPressed: isLoading
                 ? null
                 : () {
-                    if (_formKey.currentState!.validate() &&
-                        _completePhoneNumber.isNotEmpty) {
+                    if (!_ageCertified) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Please certify that you are 18 years old',
+                          ),
+                          behavior: SnackBarBehavior.floating,
+                        ),
+                      );
+                      return;
+                    }
+                    final value = _phoneController.text;
+                    final error = _validatePhone(value);
+                    if (error != null) {
+                      setState(() => _phoneError = error);
+                      return;
+                    }
+                    setState(() => _phoneError = null);
+                    if (_completePhoneNumber.isNotEmpty) {
                       _authBloc.add(SendOtpEvent(_completePhoneNumber));
                     }
                   },
@@ -404,7 +417,7 @@ class _LoginViewState extends State<LoginView> {
               backgroundColor: Colors.transparent,
               shadowColor: Colors.transparent,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(16),
               ),
             ),
             child: isLoading
@@ -417,11 +430,11 @@ class _LoginViewState extends State<LoginView> {
                     ),
                   )
                 : const Text(
-                    'CONTINUE',
+                    'Register',
                     style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 2,
+                      color: Colors.black87,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16,
                     ),
                   ),
           ),
@@ -430,45 +443,4 @@ class _LoginViewState extends State<LoginView> {
     );
   }
 
-  Widget _buildFooter() {
-    return Center(
-      child: Column(
-        children: [
-          GestureDetector(
-            onTap: () => context.pushNamed(RouteNames.register),
-            child: RichText(
-              text: TextSpan(
-                text: 'NEW TO THE HUB? ',
-                style: const TextStyle(
-                  color: ColorPalette.textTertiary,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 12,
-                  letterSpacing: 1,
-                ),
-                children: const [
-                  TextSpan(
-                    text: 'CREATE ACCOUNT',
-                    style: TextStyle(
-                      color: ColorPalette.primary,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 32),
-          Text(
-            'SECURED BY CONCEPS ENCRYPTION',
-            style: TextStyle(
-              color: ColorPalette.textTertiary.withValues(alpha: 0.5),
-              fontSize: 10,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 2,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }

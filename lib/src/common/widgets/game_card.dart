@@ -31,7 +31,7 @@ class _GameCardState extends State<GameCard> {
           curve: Curves.easeOutCubic,
           transform: Matrix4.identity()..scale(_isPressed ? 0.95 : 1.0),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: ColorPalette.surface,
             borderRadius: BorderRadius.circular(24),
             boxShadow: [
               BoxShadow(

@@ -1,4 +1,4 @@
-﻿import 'package:conceps/src/apps/color_palette.dart';
+import 'package:conceps/src/apps/color_palette.dart';
 import 'package:conceps/src/apps/route_name.dart';
 import 'package:conceps/src/auth/repo/auth_repo.dart';
 import 'package:conceps/src/common/services/firestore_service.dart';
@@ -15,7 +15,19 @@ class ProfileView extends StatelessWidget {
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
-      return const Scaffold(body: Center(child: Text('ACCESS DENIED')));
+      return Scaffold(
+        backgroundColor: ColorPalette.background,
+        body: Center(
+          child: Text(
+            'ACCESS DENIED',
+            style: TextStyle(
+              color: ColorPalette.textPrimary,
+              fontWeight: FontWeight.w800,
+              fontSize: 16,
+            ),
+          ),
+        ),
+      );
     }
 
     return Scaffold(
@@ -112,17 +124,10 @@ class ProfileView extends StatelessWidget {
   Widget _buildSliverAppBar(BuildContext context) {
     return SliverAppBar(
       pinned: true,
-      backgroundColor: Colors.white,
+      backgroundColor: ColorPalette.background,
       elevation: 0,
       surfaceTintColor: Colors.transparent,
-      leading: IconButton(
-        icon: const Icon(
-          Icons.arrow_back_ios_new_rounded,
-          color: ColorPalette.textPrimary,
-          size: 20,
-        ),
-        onPressed: () => context.pop(),
-      ),
+      automaticallyImplyLeading: false,
       title: const Text(
         'PROFILE HUB',
         style: TextStyle(
@@ -159,7 +164,7 @@ class ProfileView extends StatelessWidget {
             ),
             CircleAvatar(
               radius: 65,
-              backgroundColor: Colors.white,
+              backgroundColor: ColorPalette.surface,
               child: CircleAvatar(
                 radius: 60,
                 backgroundColor: ColorPalette.background,
@@ -230,15 +235,9 @@ class ProfileView extends StatelessWidget {
   Widget _buildInfoCard(List<Widget> children) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: ColorPalette.black(0.04),
-            blurRadius: 40,
-            offset: const Offset(0, 20),
-          ),
-        ],
+        color: ColorPalette.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: ColorPalette.borderSubtle),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(children: children),
@@ -311,8 +310,8 @@ class ProfileView extends StatelessWidget {
           ),
           Switch(
             value: true,
-            activeColor: ColorPalette.primary,
-            activeTrackColor: ColorPalette.primary.withValues(alpha: 0.2),
+            activeTrackColor: ColorPalette.primary.withValues(alpha: 0.4),
+            activeThumbColor: ColorPalette.primary,
             onChanged: (v) {},
           ),
         ],
@@ -321,7 +320,11 @@ class ProfileView extends StatelessWidget {
   }
 
   Widget _buildDivider() {
-    return Divider(height: 1, indent: 68, color: ColorPalette.black(0.05));
+    return Divider(
+      height: 1,
+      indent: 68,
+      color: ColorPalette.borderSubtle,
+    );
   }
 
   Widget _buildLogOutButton(BuildContext context) {
@@ -329,10 +332,9 @@ class ProfileView extends StatelessWidget {
       width: double.infinity,
       height: 64,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: ColorPalette.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: ColorPalette.error.withValues(alpha: 0.15)),
-        boxShadow: [BoxShadow(color: ColorPalette.black(0.04), blurRadius: 20)],
+        border: Border.all(color: ColorPalette.error.withValues(alpha: 0.4)),
       ),
       child: TextButton.icon(
         onPressed: () async {
